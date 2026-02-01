@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P&ID Instrument Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            background: #eef1ff;
+            border-color: #5568d3;
+        }
+
+        .upload-area.drag-over {
+            background: #e3e7ff;
+            border-color: #4c5fd5;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .upload-hint {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .file-selected {
+            display: none;
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .file-selected.show {
+            display: block;
+        }
+
+        .file-name {
+            color: #2e7d32;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .instrument-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instrument-tag {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .instrument-type {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .project-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .project-item {
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 8px;
+        }
+
+        .project-item:hover {
+            background: #f0f0f0;
+        }
+
+        .project-item.selected {
+            background: #e3e7ff;
+            border: 2px solid #667eea;
+        }
+
+        .project-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .project-client {
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 P&ID Instrument Manager</h1>
+            <p>Sube tus diagramas P&ID y extrae instrumentos automáticamente</p>
+        </div>
+
+        <!-- PASO 1: Seleccionar o Crear Proyecto -->
+        <div class="card" id="step1">
+            <div class="step-title">
+                <span class="step-number">1</span>
+                Selecciona o Crea un Proyecto
+            </div>
+
+            <div id="projectsList" class="project-list">
+                <div style="text-align: center; padding: 20px; color: #666;">
+                    Cargando proyectos...
+                </div>
+            </div>
+
+            <button class="btn" onclick="showNewProjectForm()" style="margin-top: 15px;">
+                + Crear Nuevo Proyecto
+            </button>
+
+            <!-- Formulario nuevo proyecto -->
+            <div id="newProjectForm" class="hidden" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>Nombre del Proyecto</label>
+                    <input type="text" id="projectName" placeholder="Ej: Planta RICANTO Biomass">
+                </div>
+                <div class="form-group">
+                    <label>Cliente</label>
+                    <input type="text" id="projectClient" placeholder="Ej: EDF Production">
+                </div>
+                <div class="form-group">
+                    <label>Industria</label>
+                    <input type="text" id="projectIndustry" placeholder="Ej: Energy">
+                </div>
+                <button class="btn" onclick="createProject()">Crear Proyecto</button>
+                <button class="btn" onclick="hideNewProjectForm()" style="background: #ccc; margin-left: 10px;">Cancelar</button>
+            </div>
+        </div>
+
+        <!-- PASO 2: Subir P&ID -->
+        <div class="card hidden" id="step2">
+            <div class="step-title">
+                <span class="step-number">2</span>
+                Sube tu Diagrama P&ID
+            </div>
+
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">Arrastra tu archivo aquí o haz click para seleccionar</div>
+                <div class="upload-hint">Soporta PDF, PNG, JPG (máx. 50MB)</div>
+                <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" style="display: none;">
+            </div>
+
+            <div class="file-selected" id="fileSelected">
+                <div class="file-name" id="fileName"></div>
+            </div>
+
+            <button class="btn" id="uploadBtn" onclick="uploadFile()" style="margin-top: 20px;" disabled>
+                Subir y Procesar
+            </button>
+        </div>
+
+        <!-- PASO 3: Resultados -->
+        <div class="card hidden" id="step3">
+            <div class="step-title">
+                <span class="step-number">3</span>
+                Instrumentos Detectados
+            </div>
+
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://pnid-backend.onrender.com';
+        let selectedProjectId = null;
+        let selectedFile = null;
+
+        // Cargar proyectos al inicio
+        loadProjects();
+
+        async function loadProjects() {
+            try {
+                const response = await fetch(`${API_URL}/projects/`);
+                const projects = await response.json();
+                
+                const projectsList = document.getElementById('projectsList');
+                
+                if (projects.length === 0) {
+                    projectsList.innerHTML = '<div style="text-align: center; padding: 20px; color: #666;">No hay proyectos. Crea uno nuevo.</div>';
+                } else {
+                    projectsList.innerHTML = projects.map(p => `
+                        <div class="project-item" onclick="selectProject(${p.id}, '${p.name}')">
+                            <div class="project-name">${p.name}</div>
+                            <div class="project-client">Cliente: ${p.client} | ${p.industry}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                document.getElementById('projectsList').innerHTML = '<div style="color: red; padding: 20px;">Error al cargar proyectos</div>';
+            }
+        }
+
+        function selectProject(id, name) {
+            selectedProjectId = id;
+            
+            // Resaltar proyecto seleccionado
+            document.querySelectorAll('.project-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.target.closest('.project-item').classList.add('selected');
+            
+            // Mostrar paso 2
+            document.getElementById('step2').classList.remove('hidden');
+            document.getElementById('step2').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showNewProjectForm() {
+            document.getElementById('newProjectForm').classList.remove('hidden');
+        }
+
+        function hideNewProjectForm() {
+            document.getElementById('newProjectForm').classList.add('hidden');
+        }
+
+        async function createProject() {
+            const name = document.getElementById('projectName').value;
+            const client = document.getElementById('projectClient').value;
+            const industry = document.getElementById('projectIndustry').value;
+
+            if (!name || !client || !industry) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/projects/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        client: client,
+                        industry: industry,
+                        standard: 'ISA-5.1'
+                    })
+                });
+
+                if (response.ok) {
+                    const project = await response.json();
+                    alert('Proyecto creado exitosamente!');
+                    hideNewProjectForm();
+                    loadProjects();
+                    selectProject(project.id, project.name);
+                } else {
+                    alert('Error al crear proyecto');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Upload area drag and drop
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            selectedFile = file;
+            document.getElementById('fileName').textContent = `✓ Archivo seleccionado: ${file.name}`;
+            document.getElementById('fileSelected').classList.add('show');
+            document.getElementById('uploadBtn').disabled = false;
+        }
+
+        async function uploadFile() {
+            if (!selectedFile || !selectedProjectId) {
+                alert('Por favor selecciona un proyecto y un archivo');
+                return;
+            }
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Subiendo...';
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch(`${API_URL}/pnid-documents/upload/${selectedProjectId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    uploadBtn.textContent = 'Procesando...';
+                    
+                    // Esperar un poco para que procese
+                    await new Promise(resolve => setTimeout(resolve, 3000));
+                    
+                    // Cargar instrumentos
+                    await loadInstruments();
+                } else {
+                    alert('Error al subir archivo');
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = 'Subir y Procesar';
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Subir y Procesar';
+            }
+        }
+
+        async function loadInstruments() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Cargando instrumentos detectados...</p></div>';
+            
+            document.getElementById('step3').classList.remove('hidden');
+            document.getElementById('step3').scrollIntoView({ behavior: 'smooth' });
+
+            try {
+                const response = await fetch(`${API_URL}/instruments/project/${selectedProjectId}`);
+                const instruments = await response.json();
+
+                if (instruments.length === 0) {
+                    resultsDiv.innerHTML = '<div class="error-message">No se detectaron instrumentos en el documento.</div>';
+                } else {
+                    resultsDiv.innerHTML = `
+                        <div class="success-message">
+                            ✓ Se detectaron ${instruments.length} instrumentos
+                        </div>
+                        ${instruments.map(inst => `
+                            <div class="instrument-card">
+                                <div class="instrument-tag">${inst.tag}</div>
+                                <div class="instrument-type">Tipo: ${inst.instrument_type} | Ubicación: ${inst.location}</div>
+                            </div>
+                        `).join('')}
+                    `;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="error-message">Error al cargar instrumentos</div>';
+            }
+        }
+    </script>
+</body>
+</html>
